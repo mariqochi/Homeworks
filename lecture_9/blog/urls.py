@@ -1,14 +1,35 @@
 from django.urls import path
-from .views import blog_detail, blog_list, not_found, real_blog_list, real_blog_detail
+from .views import (
+    create_blog_post,
+    success_page_blog_post_created,
+    create_blog_post_model_form,
+    blog_detail
+)
 
 urlpatterns = [
-    # The URL pattern for the homepage (the empty string '' matches the root URL)
-    path("", real_blog_list, name="home"),
+    path('create_blog_post/', create_blog_post, name='create_blog_post'),
+    path('success_page_blog_post_created', success_page_blog_post_created, name='success_page_blog_post_created'),
+    path('create_blog_post_model_form/', create_blog_post_model_form, name='create_blog_post_model_form'),
+    path('blog_detail/<int:post_id>/', blog_detail, name='blog_detail'),
 
-    # Your existing URL patterns
-    path("blogs/", blog_list, name="blog_list"),
-    path('blogs/<int:blog_id>', blog_detail, name='blog_detail'),
-    path('not_found/', not_found, name='not_found'),
-    path('real_blogs/', real_blog_list, name='real_blog_list'),
-    path('real_blogs/<int:blog_id>', real_blog_detail, name='real_blog_detail'),
 ]
+
+
+
+# from django.urls import path
+# from .views import (
+#     create_blog_post,
+#     success_page_blog_post_created,
+#     create_blog_post_model_form,
+#     blog_detail,
+#     post_list # We need to import the new view here
+# )
+#
+# urlpatterns = [
+#     # This new path handles the root URL (e.g., http://127.0.0.1:8000/)
+#     path('', post_list, name='post_list'),
+#     path('create_blog_post/', create_blog_post, name='create_blog_post'),
+#     path('success_page_blog_post_created/', success_page_blog_post_created, name='success_page_blog_post_created'),
+#     path('create_blog_post_model_form/', create_blog_post_model_form, name='create_blog_post_model_form'),
+#     path('blog_detail/<int:post_id>/', blog_detail, name='blog_detail'),
+# ]

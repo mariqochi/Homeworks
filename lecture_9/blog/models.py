@@ -1,6 +1,7 @@
 from datetime import date
 from django.db import models
-from django.utils.text import slugify
+
+from .choices import CATEGORY_CHOICES
 
 
 class Author(models.Model):
@@ -8,10 +9,6 @@ class Author(models.Model):
     last_name = models.CharField(verbose_name='Last name', max_length=100)
     email = models.EmailField(verbose_name='Email')
     birth_date = models.DateField(verbose_name='Birth date', null=True)
-
-    @property
-    def full_name(self):
-        return f"{self.first_name} {self.last_name}"
 
     @property
     def age(self) -> int:
@@ -54,8 +51,6 @@ class BlogPost(models.Model):
         verbose_name='Authors 2',
         through='BlogPostAuthorThroughTable',
     )
-
-    slug = models.SlugField(verbose_name='Slug', unique=True, blank=True)
     title = models.CharField(verbose_name='სათაური', max_length=255)
     text = models.TextField(verbose_name='ტექსტი')
     is_active = models.BooleanField(verbose_name='აქტიურია', default=True)
@@ -65,12 +60,8 @@ class BlogPost(models.Model):
         verbose_name='განახლების თარიღი', auto_now=True, null=True)
     website = models.URLField(verbose_name='ვებ მისამართი', null=True)
     document = models.FileField(upload_to='blog_post_documents/', null=True)
-    order = models.PositiveIntegerField(verbose_name='Order', default=0)
 
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
-        super().save(*args, **kwargs)
+    category = models.IntegerField(verbose_name='Category', choices=CATEGORY_CHOICES, null=True)
 
     def get_images(self):
         return self.images.all()
@@ -78,7 +69,7 @@ class BlogPost(models.Model):
     class Meta:
         verbose_name = "Blog Post"
         verbose_name_plural = "Blog Posts"
-        ordering = ['order']
+        ordering = ['title', 'created_at']
         unique_together = [['title', 'text']]
 
     def __str__(self):
@@ -110,28 +101,10 @@ class BlogPostImage(models.Model):
         on_delete=models.CASCADE
     )
     image = models.ImageField(verbose_name="Image", upload_to='blog_post_images/')
-    order = models.PositiveIntegerField(verbose_name='Order', default=0)
 
     class Meta:
         verbose_name = "Blog Post Image"
         verbose_name_plural = "Blog Post Images"
-        ordering = ['order']
 
     def __str__(self):
         return f"{self.blog_post.title} - {self.id}"
-
-class BlogPostImageDescription(models.Model):
-    blog_post_image = models.ForeignKey(
-        to="BlogPostImage",
-        verbose_name='Blog Post Image',
-        related_name='descriptions',
-        on_delete=models.CASCADE
-    )
-    text = models.TextField(verbose_name='Text')
-
-    class Meta:
-        verbose_name = "Blog Post Image Description"
-        verbose_name_plural = "Blog Post Image Descriptions"
-
-    def __str__(self):
-        return f"{self.blog_post_image.blog_post.title} - {self.id}"
